@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080d18" />
+    <meta
+      name="description"
+      content="从宇宙星海启程，转动地球，走进中国山河与 34 个省级行政区的地理故事。"
+    />
+    <title>山海之间 · 世界与中国地理志</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <link rel="stylesheet" href="src/site.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas class="starfield" aria-hidden="true"></canvas>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="site-mark" aria-label="山海之间 · 世界与中国地理志">
+      <span class="mark-sun" aria-hidden="true"></span>
+      <span><strong>山海之间</strong><small>ATLAS OF THE LIVING EARTH</small></span>
+    </div>
+    <main id="app" aria-live="polite">
+      <section class="screen welcome active" id="welcome" aria-label="欢迎探索">
+        <span class="welcome-kicker">VOL. 01 &nbsp;·&nbsp; A JOURNEY THROUGH EARTH</span>
+        <div class="intro-copy">
+          <span class="intro-dash"></span>
+          <p>
+            在这幅异彩纷呈的画卷中，我们的未知总是多于已知；<br
+              class="wide-break"
+            />我们总有想象需要去证实。不管咫尺或者天涯，<br
+              class="wide-break"
+            />大自然的真实，不会因我们的懵懂而褪色。
+          </p>
+          <span class="intro-caption">予大地以目光，予山河以姓名</span>
+        </div>
+        <button class="enter-prompt" id="enter" aria-label="点击开启探索">
+          <span class="enter-indicator" aria-hidden="true"><span></span></span>
+          点击任意位置开启探索
+        </button>
+        <span class="welcome-index">A T L A S&nbsp; / &nbsp;0 1</span>
+      </section>
+
+      <section class="screen earth-screen" id="earth" aria-label="可交互的三维地球">
+        <header class="page-header">
+          <span class="chapter"
+            ><i>01</i><span>THE BLUE PLANET<small>我们唯一的家园</small></span></span
+          >
+          <span class="header-note"
+            >DRAG TO EXPLORE &nbsp;·&nbsp; 选择一片陆地，聆听大地的故事</span
+          >
+          <div class="header-actions">
+            <button class="index-button" id="country-index" type="button" aria-haspopup="dialog">
+              <span aria-hidden="true">◈</span> 世界索引</button
+            ><button class="text-button" id="find-china" type="button">
+              <span class="locate-icon" aria-hidden="true">⌖</span> 寻访中国
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </header>
+        <div class="earth-stage" id="earth-stage">
+          <div class="earth-halo" aria-hidden="true"></div>
+          <div class="earth-loading" id="earth-loading">
+            <span class="loading-ring"></span><span>正在展开世界地图…</span>
+          </div>
+          <canvas id="globe" aria-label="可用鼠标拖动旋转、滚轮缩放的互动地球模型"></canvas>
+          <div class="globe-labels" id="globe-labels" aria-label="选择探索国家"></div>
+          <div class="earth-annotation">
+            <span class="annotation-rule"></span><span>O R B I T &nbsp; O F &nbsp; E A R T H</span>
+          </div>
+          <div class="earth-controls" aria-label="地球控制">
+            <button id="zoom-in" aria-label="放大地球" type="button">＋</button>
+            <button id="zoom-out" aria-label="缩小地球" type="button">−</button>
+            <button id="reset-globe" aria-label="重置地球视角" type="button">↺</button>
+          </div>
+          <span class="globe-hint">拖动旋转 · 点击地图光点<br />认识这一方世界</span>
+          <div class="current-labels" id="current-labels" aria-label="洋流名称"></div>
+          <aside class="current-legend" aria-label="主要洋流方向图例">
+            <strong>主要洋流</strong>
+            <span>暖流 → 东北 / 沿岸北上</span>
+            <span>寒流 ← 沿岸南下或北上</span>
+            <small>线条移动方向为表层流示意</small>
+          </aside>
+          <span class="earth-coordinates" aria-hidden="true">23° 07′ N<br />113° 16′ E</span>
+        </div>
+        <footer class="page-footer">
+          <span>THE WORLD, A TAPESTRY OF PLACE &amp; TIME</span
+          ><span>松开拖拽 · 滚轮缩放 · 点击光点了解一方土地</span>
+        </footer>
+      </section>
+
+      <section class="screen china-screen" id="china" aria-label="中国地形与省级行政区地图">
+        <header class="page-header">
+          <button class="back-button" id="back-earth" type="button">
+            <span aria-hidden="true">←</span> 返回地球
+          </button>
+          <span class="chapter map-chapter"
+            ><i>02</i><span>THE LAND OF CHINA<small>九州山河 · 省域地理</small></span></span
+          >
+          <span class="header-note map-header-note"
+            >中国 · 横跨寒温带、温带、亚热带与热带的山河画卷</span
+          >
+        </header>
+        <div class="map-heading">
+          <div>
+            <span class="eyebrow">A PORTRAIT OF THE LAND</span>
+            <h1>山河有形，<em>省域有名。</em></h1>
+            <p>从青藏高原到东南丘陵，选一处山河，开始细读。</p>
+          </div>
+          <div class="map-legend" aria-label="地图图例">
+            <span><i class="legend-line" aria-hidden="true"></i>省级界线</span>
+            <span><i class="legend-dot" aria-hidden="true"></i>悬停 · 点击进入</span>
+            <span class="map-quality"><i aria-hidden="true">◎</i>立体地势晕渲底图</span>
+          </div>
+        </div>
+        <div class="map-frame">
+          <div
+            id="china-map"
+            role="application"
+            aria-label="可拖动、缩放和点击选择省份的中国地形图"
+          ></div>
+          <div class="map-load" id="map-load">
+            <span class="loading-ring"></span>正在绘制山河与省界…
+          </div>
+          <div class="map-stamp" aria-hidden="true">
+            <span>中国</span><small>34 PROVINCES</small>
+          </div>
+          <div class="sea-inset">
+            <img
+              src="assets/south-china-sea.svg"
+              alt="南海诸岛概览，地理边界数据来源 DataV 与 Natural Earth"
+            />
+          </div>
+          <span class="map-scale-hint">拖动浏览 · 滚轮 / 双指缩放 · 选择省份</span>
+        </div>
+        <footer class="page-footer">
+          <span>34 个省级行政区 · 省、自治区、直辖市、特别行政区</span
+          ><span>地形晕渲底图 &nbsp;·&nbsp; 省界与省名</span>
+        </footer>
+      </section>
+
+      <section class="screen detail-screen" id="province" aria-label="省份地理详情">
+        <header class="page-header detail-header">
+          <button class="back-button" id="back-map" type="button">
+            <span aria-hidden="true">←</span> 返回中国地图
+          </button>
+          <span class="chapter detail-chapter"
+            ><i>03</i><span>FIELD NOTES<small>一方山河 · 一地风物</small></span></span
+          >
+          <span class="header-note detail-location-label">CHINA · REGIONAL GEOGRAPHY</span>
+        </header>
+        <div class="detail-layout" id="detail-layout"></div>
+        <footer class="page-footer detail-footer">
+          <span>山海之间 &nbsp;·&nbsp; 中国省域地理</span><span>从地形读懂一方风土</span>
+        </footer>
+      </section>
+    </main>
+
+    <dialog class="country-dialog" id="country-dialog" aria-labelledby="country-title">
+      <button class="dialog-close" type="button" data-close aria-label="关闭">×</button>
+      <span class="dialog-eyebrow">A CLOSER LOOK AT THE WORLD</span>
+      <h2 class="country-title" id="country-title"></h2>
+      <div class="country-content">
+        <div class="country-photo" id="country-photo"></div>
+        <div class="country-facts" id="country-facts"></div>
+      </div>
+      <button class="dialog-action" type="button" data-close>
+        返回地球 <span aria-hidden="true">↗</span>
+      </button>
+    </dialog>
+
+    <dialog class="index-dialog" id="index-dialog" aria-labelledby="index-title">
+      <button class="dialog-close" type="button" data-close aria-label="关闭">×</button>
+      <span class="dialog-eyebrow">THE WORLD AT YOUR FINGERTIPS</span>
+      <h2 id="index-title" class="index-title">从一片陆地，读懂一方世界。</h2>
+      <p class="index-intro">选择代表性国家，翻开这一页地理札记。</p>
+      <div id="country-index-grid" class="country-index-grid"></div>
+    </dialog>
+
+    <dialog class="china-dialog" id="china-dialog" aria-labelledby="china-dialog-title">
+      <span class="dialog-eyebrow">A NEW CHAPTER BEGINS</span>
+      <span class="dialog-chinese-seal" aria-hidden="true">山<br />河</span>
+      <h2 id="china-dialog-title">你是否已经准备好<br />领略华夏大地的美好？</h2>
+      <p>循山河之脉络，听一方水土的回响。</p>
+      <div class="confirm-actions">
+        <button class="confirm-primary" id="start-china" type="button">
+          是的，开始探索 <span aria-hidden="true">↗</span></button
+        ><button class="confirm-secondary" id="stay-world" type="button">再看看世界</button>
+      </div>
+    </dialog>
+
+    <dialog class="lightbox-dialog" id="lightbox-dialog" aria-label="风景照片大图">
+      <button class="dialog-close" type="button" data-close aria-label="关闭预览">×</button>
+      <img id="lightbox-image" alt="" />
+      <p id="lightbox-caption"></p>
+    </dialog>
+
+    <dialog class="polar-dialog" id="polar-dialog" aria-labelledby="polar-title">
+      <button class="dialog-close" type="button" data-close aria-label="关闭">×</button>
+      <span class="dialog-eyebrow">THE SOUTHERNMOST CONTINENT</span>
+      <h2 class="country-title" id="polar-title">南极洲 · 冰雪大陆</h2>
+      <div class="polar-photos" id="polar-photos"></div>
+      <p>南极洲没有常住居民，由《南极条约》框架下的多国科考站开展和平科研。</p>
+      <div class="polar-facts" id="polar-facts"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="src/data.js"></script>
+    <script src="src/app.js" defer></script>
+  </body>
+</html>
